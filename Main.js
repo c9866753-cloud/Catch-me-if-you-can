@@ -526,7 +526,7 @@ function guardUpdate(g, dt) {
   if (g.state === 'chase') {
     if (vis) { g.lost = 0; g.lx = P.x; g.lz = P.z; } else g.lost += dt;
     if (clear(g.x, g.z, P.x, P.z, .4)) moveToward(g, P.x, P.z, 4.6, dt); else { g.rt = (g.rt || 0) - dt; if (g.rt <= 0 || !g.path) { g.path = route(g.x, g.z, P.x, P.z); g.rt = .5; } follow(g, dt, 4.6); }
-    if (d < 1.2) { toast('Caught by a guard!'); sendToJail(P); }
+    /* AI guards may pursue and pressure the player, but capture is manual: only the player-controlled Guard can use Grab. */
     if (g.lost > 4) { g.state = 'search'; g.search = 3; g.path = null; }
   } else if (g.state === 'search') {
     g.search -= dt; if (g.lx !== undefined && Math.hypot(g.lx - g.x, g.lz - g.z) > .8) moveToward(g, g.lx, g.lz, 3, dt); if (g.search <= 0) { g.state = 'patrol'; g.path = null; }

@@ -431,7 +431,7 @@ function plantDoodle(ped, strokes) {
 
 function startMatch() {
   SFX.init(); W = buildMap(S.map); particles.length = 0; setCamMode(62);
-  GS = { t: 0, left: 120, over: false, endT: 0, chars: [], npcs: [], guards: [], thieves: [], jailN: 0, swapCh: 2, swapRegen: 0, stamina: 100, exhaust: false, grabCd: 0, target: null, yaw: Math.PI, pitch: .28, cd: 5, stats: { sprint: 0, hide: 0 }, alarm: null, ended: null, lastCaught: null };
+  GS = { t: 0, left: 120, over: false, endT: 0, chars: [], npcs: [], guards: [], thieves: [], jailN: 0, swapCh: 2, swapRegen: 0, stamina: 100, exhaust: false, grabCd: 0, target: null, yaw: Math.PI, pitch: .12, cd: 3.5, stats: { sprint: 0, hide: 0 }, alarm: null, ended: null, lastCaught: null };
   P = mkChar(S.role === 'guard' ? POLICE : S.outfit, 'player'); place(P, 0, 10.5, Math.PI); P.actNPC = false; GS.chars.push(P);
   for (let i = 0; i < 30; i++) { const n = newNpc(); GS.npcs.push(n); GS.chars.push(n); }
   if (S.role === 'thief') {
@@ -585,7 +585,7 @@ function updateGame(dt) {
   if (GS.over) { GS.endT -= dt; if (GS.endT <= 0) { showMug(); return; } } else { GS.left -= dt; if (GS.left <= 0) { GS.left = 0; timeUp(); } }
   if (GS.swapCh < 2) { GS.swapRegen -= dt; if (GS.swapRegen <= 0) { GS.swapCh++; GS.swapRegen = GS.swapCh < 2 ? 20 : 0; SFX.pop(); } }
   /* keyboard look (desktop testing): arrow keys */
-  GS.yaw += ((keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0)) * dt * 2.2; GS.pitch = CL(GS.pitch + ((keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0)) * dt * 1.5, -.6, 1.1);
+  GS.yaw += ((keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0)) * dt * 2.2; GS.pitch = CL(GS.pitch + ((keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0)) * dt * 1.2, -.12, .48);
   /* player: joystick up = walk the way the camera looks */
   const jx = joy.x + (keys.d ? 1 : 0) - (keys.a ? 1 : 0), jy = joy.y + (keys.s ? 1 : 0) - (keys.w ? 1 : 0);
   const mag = Math.min(1, Math.hypot(jx, jy)); P.spd = 0; P.moving = false; P.sprinting = false;
@@ -653,12 +653,12 @@ function hud() {
    ray-marched against walls, props, door headers, ceiling and floor so it can never leave the building */
 function cameraGame(dt) {
   setCamMode(62);
-  const dist = 3.9, sh = .75, cp = Math.cos(GS.pitch), sp = Math.sin(GS.pitch), sy = Math.sin(GS.yaw), cyw = Math.cos(GS.yaw);
+  const dist = 3.5, sh = .48, cp = Math.cos(GS.pitch), sp = Math.sin(GS.pitch), sy = Math.sin(GS.yaw), cyw = Math.cos(GS.yaw);
   const lx = sy * cp, ly = -sp, lz = cyw * cp, rx = -cyw, rz = sy;
   const px = P.x, py = P.sit ? 1.5 : 1.75, pz = P.z;
   let dx = -lx * dist + rx * sh, dy = -ly * dist, dz = -lz * dist + rz * sh; const len = Math.hypot(dx, dy, dz); dx /= len; dy /= len; dz /= len;
   const t = camClip(px, py, pz, dx, dy, dz, len);
-  GS.cd = t < GS.cd ? t : GS.cd + (t - GS.cd) * Math.min(1, dt * 5);
+  GS.cd = t < GS.cd ? t : GS.cd + (t - GS.cd) * Math.min(1, dt * 7);
   cam.position.set(px + dx * GS.cd, py + dy * GS.cd, pz + dz * GS.cd);
   cam.lookAt(cam.position.x + lx * 10, cam.position.y + ly * 10, cam.position.z + lz * 10);
   P.g.visible = GS.cd > 1.0;
@@ -691,7 +691,7 @@ press('bMain', doMain); press('bAct', toggleAct); press('bSwap', doSwap);
 {
   const z = $('lookzone'); let id = null, lx = 0, ly = 0;
   z.addEventListener('pointerdown', e => { if (id !== null) return; e.preventDefault(); SFX.init(); id = e.pointerId; z.setPointerCapture(e.pointerId); lx = e.clientX; ly = e.clientY; });
-  z.addEventListener('pointermove', e => { if (e.pointerId !== id || !GS) return; GS.yaw -= (e.clientX - lx) * .0055; GS.pitch = CL(GS.pitch + (e.clientY - ly) * .0045, -.6, 1.1); lx = e.clientX; ly = e.clientY; });
+  z.addEventListener('pointermove', e => { if (e.pointerId !== id || !GS) return; GS.yaw -= (e.clientX - lx) * .0055; GS.pitch = CL(GS.pitch + (e.clientY - ly) * .0035, -.12, .48); lx = e.clientX; ly = e.clientY; });
   const up = e => { if (e.pointerId === id) id = null; };
   z.addEventListener('pointerup', up); z.addEventListener('pointercancel', up);
 }

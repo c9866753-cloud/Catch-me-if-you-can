@@ -637,7 +637,7 @@ function guardUpdate(g, dt) {
   } else if (g.state === 'search') {
     g.search -= dt; if (g.lx !== undefined && Math.hypot(g.lx - g.x, g.lz - g.z) > .8) moveToward(g, g.lx, g.lz, 3, dt); if (g.search <= 0) { g.state = 'patrol'; g.path = null; }
   } else if (g.state === 'check') {
-    if (g.path && g.path.length) { if (follow(g, dt, 2.8)) { g.path = null; g.wait = 1.5; g.rot = 0; const st = PICK(W.stalls); g.chk = st; st.hold = 1.6; if (Math.hypot(P.x - g.x, P.z - g.z) < 18) SFX.squeak(); if (st.occ === P) { toast('The guard found you in the stall!'); sendToJail(P); } } }
+    if (g.path && g.path.length) { if (follow(g, dt, 2.8)) { g.path = null; g.wait = 1.5; g.rot = 0; const st = PICK(W.stalls); g.chk = st; st.hold = 1.6; if (Math.hypot(P.x - g.x, P.z - g.z) < 18) SFX.squeak(); if (st.occ === P) { P.hidden = false; P.sit = false; P.seat = null; st.occ = null; place(P, st.door.x + 1.15, st.door.z, P.rot); toast('The guard checked your stall! Run!'); } } }
     else { g.wait -= dt; if (g.wait <= 0) { g.state = 'patrol'; } }
   } else {
     if (g.wait > 0) { g.wait -= dt; return; }

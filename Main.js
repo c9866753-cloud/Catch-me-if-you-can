@@ -399,6 +399,107 @@ function buildMap(kind) {
     [[23, -6.8], [23, 6.8]].forEach((p, i) => { bx(3, .5, .8, '#7a4a2a', p[0], .3, p[1], true); bx(3, .6, .1, '#7a4a2a', p[0], .8, p[1] + (i ? .4 : -.4), false); W.seats.push({ type: 'bench', x: p[0], z: p[1], rot: i ? Math.PI : 0, near: { x: p[0], z: p[1] + (i ? -1.2 : 1.2) }, exit: { x: p[0], z: p[1] + (i ? -1.4 : 1.4) }, rad: 2.2 }); });
     [[28, -6], [28, 6], [18, 6.2]].forEach(p => { cy(.25, 1, '#6b4a2a', p[0], .5, p[1], true); sp(1.6, '#3a8a4a', p[0], 1.8, p[1]); }); bx(1.2, 2, .9, '#e8a33a', 18.5, 1, -7.3, true);
   }
+
+  /* supermarket world pass: fuller retail fixtures, stocked aisles and recognizable checkout/produce zones */
+  if (!mus) {
+    const steel = M('#59636b'), shelfTop = M('#d9dfe2'), shelfEdge = M('#8e999f');
+    const packMats = ['#d94b3f','#e7b83e','#3e83bd','#62a66b','#a56ab3','#e58b3d'].map(c => M(c));
+    const labelMat = M('#fff0c2'), darkGlass = M('#263c49', { emissive:'#142832' });
+    const product = (x,y,z,w,h,d,mat,rot=0) => {
+      const o = new T.Mesh(G.box, mat); o.scale.set(w,h,d); o.position.set(x,y,z); o.rotation.y=rot; sc.add(o); return o;
+    };
+    const stockedAisle = (x,z,len,seed=0) => {
+      const depth=1.35, levels=[.38,.91,1.44];
+      bx(1.25,2.15,len,0,x,1.075,z,true,steel);
+      bx(1.32,.09,len+.12,0,x,2.13,z,false,shelfTop);
+      [-1,1].forEach(side=>{
+        bx(1.22,.075,len,0,x,.25,z+side*.42,false,shelfEdge);
+        levels.forEach((y,li)=>{
+          bx(1.18,.075,len,0,x,y,z+side*.43,false,shelfTop);
+          const count=Math.floor(len/0.72);
+          for(let k=0;k<count;k++){
+            const pz=z-len/2+.42+k*.72;
+            const mat=packMats[(k+li+seed)%packMats.length];
+            const ph=.25+((k+seed)%3)*.045, pw=.28+((k+li)%2)*.06;
+            product(x+side*.18,y+.12+ph/2,pz,pw,ph,.32,mat,((k%3)-1)*.035);
+            if(k%2===0) product(x+side*.2,y+.12+ph+.035,pz,.16,.035,.34,labelMat);
+          }
+        });
+      });
+      [-1,1].forEach(side=>[-1,1].forEach(end=>{
+        bx(.08,2.1,.08,0,x+side*.62,1.05,z+end*(len/2),false,shelfEdge);
+      }));
+    };
+    // Four substantial grocery aisles; the valuable-display floor remains open in the center.
+    stockedAisle(-13.1,-1.2,7.2,0);
+    stockedAisle(-9.8,-1.2,7.2,1);
+    stockedAisle(9.8,-1.2,7.2,2);
+    stockedAisle(13.1,-1.2,7.2,3);
+    // Branded aisle headers and suspended department signs.
+    const aisleSign=(x,z,textColor,baseColor)=>{
+      bx(2.5,.12,.16,baseColor,x,2.55,z,false);
+      bx(2.15,.42,.08,textColor,x,2.82,z,false);
+      bx(.08,.55,.08,0,x-1.05,2.82,z,false,steel);
+      bx(.08,.55,.08,0,x+1.05,2.82,z,false,steel);
+    };
+    aisleSign(-13.1,-5.1,M('#fff4d6'),M('#b23b32'));
+    aisleSign(-9.8,-5.1,M('#fff4d6'),M('#276b9d'));
+    aisleSign(9.8,-5.1,M('#fff4d6'),M('#43834d'));
+    aisleSign(13.1,-5.1,M('#fff4d6'),M('#a66a2a'));
+    // Refrigerated wall: blue glass doors, metal frames, and stocked chilled goods.
+    bx(.35,2.5,9.2,'#9aa8ad',-15.25,1.25,-7.2,true);
+    for(let n=0;n<5;n++){
+      const z=-11.0+n*1.85;
+      bx(.07,2.12,1.62,0,-15.02,1.28,z,false,darkGlass);
+      bx(.09,2.22,.07,0,-14.95,1.28,z-.84,false,shelfEdge);
+      for(let k=0;k<3;k++){
+        const cm=packMats[(n+k)%packMats.length];
+        product(-14.75,.62+k*.57,z,.22,.32,.28,cm);
+      }
+      bx(.035,.5,.08,0,-14.91,1.25,z+.68,false,M('#d9edf0'));
+    }
+    // Produce island with visible fruit piles.
+    bx(5.6,.72,2.0,'#8b552e',0,.36,11.7,true);
+    bx(5.45,.12,1.88,'#d5b27a',0,.78,11.7,false);
+    const fruitCols=['#d83b32','#e9b83e','#69a84f','#e98a35'];
+    for(let row=0;row<3;row++) for(let col=0;col<7;col++){
+      const x=-2.15+col*.7, z=11.15+row*.52;
+      cy(.18,.3,fruitCols[(row+col)%fruitCols.length],x,.99,z,false);
+      sp(.26,fruitCols[(row+col)%fruitCols.length],x,1.12,z);
+    }
+    // Checkout counters by the entrance side, with conveyor belts and POS screens.
+    for(let n=0;n<3;n++){
+      const x=-2.5+n*2.5, z=-12.6;
+      bx(1.95,1.05,1.05,'#d5d9dc',x,.525,z,true);
+      bx(1.55,.09,.72,'#30363b',x,.96,z-.08,false);
+      bx(.55,.12,.42,'#242a30',x+.42,1.05,z+.18,false);
+      bx(.34,.48,.08,'#242a30',x-.48,1.28,z-.2,false);
+      bx(.29,.3,.035,'#46a9c7',x-.48,1.3,z-.15,false,M('#46a9c7',{emissive:'#174b60'}));
+      bx(.22,.04,.18,'#f4efe4',x+.58,1.08,z-.2,false);
+    }
+    // Entrance welcome desk and branded feature display.
+    bx(5.2,.85,.75,'#a64b31',0,.425,-15.1,true);
+    bx(4.8,.12,.8,'#e5b85b',0,.91,-15.1,false);
+    bx(2.6,.72,.08,'#f3d58b',0,1.35,-15.48,false);
+    // Hanging lights and practical ceiling fixtures.
+    for(let x=-12;x<=12;x+=6) for(let z=-10;z<=10;z+=10){
+      bx(2.1,.08,.72,'#fff2c7',x,H-.18,z,false,M('#fff2c7',{emissive:'#bda66c'}));
+    }
+    // Extra store dressing: trolley bay, stacked cartons and wall-mounted department boards.
+    for(let n=0;n<3;n++){
+      const x=14.6, z=-12.0+n*1.25;
+      bx(1.25,.08,.65,'#7f8b91',x,.55,z,true);
+      bx(.08,.9,.08,'#7f8b91',x-.55,.98,z-.25,false);
+      bx(.08,.9,.08,'#7f8b91',x+.55,.98,z-.25,false);
+      cy(.12,.16,'#25292d',x-.42,.12,z-.2,false);
+      cy(.12,.16,'#25292d',x+.42,.12,z-.2,false);
+    }
+    // Wall trim, posters and a large readable department board.
+    bx(6.4,1.15,.12,'#344b57',0,3.15,14.55,false);
+    bx(6.1,.82,.04,'#f2c15c',0,3.15,14.46,false);
+    for(let n=0;n<4;n++) bx(1.15,.72,.05,0,-2.25+n*1.5,2.65,14.42,false,packMats[n]);
+  }
+
   plant(-15, 12.8);
   buildNav(); return W;
 }

@@ -10,6 +10,13 @@ fs.mkdirSync('artifacts', { recursive: true });
   });
   const failures = [];
   try {
+    assert.ok(fs.existsSync('index.html') && fs.existsSync('main.js'), 'lowercase game entry files should exist');
+    const source = fs.readFileSync('main.js', 'utf8');
+    assert.match(source, /new T\\.MeshStandardMaterial/, 'world should use physically based materials');
+    assert.match(source, /const dist = 3\\.55, sh = \\.18/, 'camera should remain close behind the player at player height');
+    const guardLogic = source.slice(source.indexOf('function guardUpdate'), source.indexOf('function thiefUpdate'));
+    assert.doesNotMatch(guardLogic, /sendToJail\\(P\\)/, 'AI Guards must not automatically jail the player');
+
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
     page.on('pageerror', error => failures.push(error.message));
     page.on('console', message => {

@@ -14,7 +14,7 @@ const assert = require('node:assert/strict');
       if (message.type() === 'error') failures.push(message.text());
     });
 
-    await page.goto('http://127.0.0.1:4173/Index.html', { waitUntil: 'load' });
+    await page.goto('http://127.0.0.1:4173/index.html', { waitUntil: 'load' });
     await page.waitForFunction(() => typeof window.THREE !== 'undefined');
     const canvas = page.locator('#c');
     await canvas.waitFor({ state: 'visible' });

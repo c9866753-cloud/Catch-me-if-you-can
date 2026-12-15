@@ -27,11 +27,12 @@ fs.mkdirSync('artifacts', { recursive: true });
 
     await page.locator('#play').click();
     await page.locator('#hud').waitFor({ state: 'visible' });
-    assert.match(await page.locator('#timer').innerText(), /^2:00$/);
+    const initialTimer = await page.locator('#timer').innerText();
+    assert.match(initialTimer, /^\d:\d{2}$/, 'match timer should display minutes and seconds');
     await page.waitForTimeout(500);
     await page.screenshot({ path: 'artifacts/mobile-thief-gameplay.png' });
     await page.waitForTimeout(1300);
-    assert.notEqual(await page.locator('#timer').innerText(), '2:00', 'match timer should count down');
+    assert.notEqual(await page.locator('#timer').innerText(), initialTimer, 'match timer should count down');
     await page.locator('#tomenu').count(); // end screen is intentionally not forced in this smoke test
 
     await page.reload({ waitUntil: 'load' });

@@ -1,5 +1,7 @@
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+fs.mkdirSync('artifacts', { recursive: true });
 
 (async () => {
   const browser = await chromium.launch({
@@ -18,12 +20,16 @@ const assert = require('node:assert/strict');
     await page.waitForFunction(() => typeof window.THREE !== 'undefined');
     const canvas = page.locator('#c');
     await canvas.waitFor({ state: 'visible' });
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: 'artifacts/mobile-menu.png' });
     const size = await canvas.evaluate(el => ({ width: el.width, height: el.height }));
     assert.ok(size.width > 0 && size.height > 0, '3D canvas should have a non-zero drawing size');
 
     await page.locator('#play').click();
     await page.locator('#hud').waitFor({ state: 'visible' });
     assert.match(await page.locator('#timer').innerText(), /^2:00$/);
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: 'artifacts/mobile-thief-gameplay.png' });
     await page.waitForTimeout(1300);
     assert.notEqual(await page.locator('#timer').innerText(), '2:00', 'match timer should count down');
     await page.locator('#tomenu').count(); // end screen is intentionally not forced in this smoke test
@@ -35,6 +41,8 @@ const assert = require('node:assert/strict');
     await page.locator('#play').click();
     await page.locator('#hud').waitFor({ state: 'visible' });
     assert.equal(await page.locator('#bMain').innerText(), 'GRAB BY HAND');
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: 'artifacts/mobile-guard-gameplay.png' });
     assert.equal(await page.locator('#bAct').evaluate(el => el.classList.contains('hide')), true,
       'thief-only action controls should be hidden for Guard');
 

@@ -1,0 +1,49 @@
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+
+(async () => {
+  const browser = await chromium.launch({
+    headless: true,
+    args: ['--enable-webgl', '--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist']
+  });
+  const failures = [];
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+    page.on('pageerror', error => failures.push(error.message));
+    page.on('console', message => {
+      if (message.type() === 'error') failures.push(message.text());
+    });
+
+    await page.goto('http://127.0.0.1:4173/Index.html', { waitUntil: 'load' });
+    await page.waitForFunction(() => typeof window.THREE !== 'undefined');
+    const canvas = page.locator('#c');
+    await canvas.waitFor({ state: 'visible' });
+    const size = await canvas.evaluate(el => ({ width: el.width, height: el.height }));
+    assert.ok(size.width > 0 && size.height > 0, '3D canvas should have a non-zero drawing size');
+
+    await page.locator('#play').click();
+    await page.locator('#hud').waitFor({ state: 'visible' });
+    assert.match(await page.locator('#timer').innerText(), /^2:00$/);
+    await page.waitForTimeout(1300);
+    assert.notEqual(await page.locator('#timer').innerText(), '2:00', 'match timer should count down');
+    await page.locator('#tomenu').count(); // end screen is intentionally not forced in this smoke test
+
+    await page.reload({ waitUntil: 'load' });
+    await page.waitForFunction(() => typeof window.THREE !== 'undefined');
+    await page.locator('#mapMuseum').click();
+    await page.locator('#roleGuard').click();
+    await page.locator('#play').click();
+    await page.locator('#hud').waitFor({ state: 'visible' });
+    assert.equal(await page.locator('#bMain').innerText(), 'GRAB BY HAND');
+    assert.equal(await page.locator('#bAct').evaluate(el => el.classList.contains('hide')), true,
+      'thief-only action controls should be hidden for Guard');
+
+    assert.deepEqual(failures, [], 'browser should not report JavaScript or console errors');
+    process.stdout.write('PASS: page load, Three.js initialization, Thief match, timer, Guard match, Museum selection.\\n');
+  } finally {
+    await browser.close();
+  }
+})().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
